@@ -1,0 +1,27 @@
+name: Gemini
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "What should Gemini do?"
+        required: false
+        default: "Summarize this repository and suggest improvements."
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gemini:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Gemini CLI
+        uses: google-github-actions/run-gemini-cli@v0.1.22
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: ${{ github.event.inputs.prompt || 'Review the changes in this pull request and summarize any bugs or risks.' }}
